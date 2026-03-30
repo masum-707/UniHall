@@ -1,0 +1,59 @@
+# --- Node / JS ---
+**/node_modules/
+**/.pnp/
+**/.pnp.js
+
+# Build output
+**/dist/
+**/build/
+**/.next/
+**/.nuxt/
+**/.vite/
+
+# Logs
+**/*.log
+**/npm-debug.log*
+**/pnpm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# --- Environment / secrets ---
+**/.env
+**/.env.*
+!**/.env.example
+
+# Common secret/cert/key files
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.jks
+
+# Firebase / Google service account keys (keep them OUT of git)
+**/*firebase-adminsdk*.json
+**/*service-account*.json
+
+# --- Uploads / user generated content ---
+/uploads/
+/Backend/uploads/
+
+# --- Caches / tooling ---
+**/.cache/
+**/.eslintcache
+**/.parcel-cache/
+**/.turbo/
+
+# Test coverage
+**/coverage/
+
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# VS Code (optional)
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
