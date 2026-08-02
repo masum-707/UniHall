@@ -5,7 +5,8 @@ const routes = require("./routes");
 const notFound = require("./middleware/notFound");
 const errorHandler = require("./middleware/errorHandler");
 
-function createApp() {
+function createApp(options = {}) {
+  const { exposeRootApi = false } = options;
   const app = express();
 
   app.use(cors());
@@ -26,7 +27,12 @@ function createApp() {
     res.json({ success: true, message: "UniHall API" });
   });
 
+  // Default (local): expose routes under /api
   app.use("/api", routes);
+  // Serverless (e.g., Vercel rewrites may already include /api): also expose under /
+  if (exposeRootApi) {
+    app.use(routes);
+  }
 
   app.use(notFound);
   app.use(errorHandler);

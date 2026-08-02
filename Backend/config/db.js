@@ -2,6 +2,20 @@ const mysql = require('mysql2/promise')
 
 let pool
 
+function truthyEnv(name) {
+  const value = String(process.env[name] || '').trim().toLowerCase()
+  return value === '1' || value === 'true' || value === 'yes' || value === 'y'
+}
+
+function isDbConfigured() {
+  const { DB_HOST, DB_USER, DB_NAME } = process.env
+  return Boolean(DB_HOST && DB_USER && DB_NAME)
+}
+
+function allowStartWithoutDb() {
+  return truthyEnv('DEMO_MODE') || truthyEnv('ALLOW_START_WITHOUT_DB')
+}
+
 function getConfig() {
   const {
     DB_HOST,
@@ -12,7 +26,10 @@ function getConfig() {
   } = process.env
 
   if (!DB_HOST || !DB_USER || !DB_NAME) {
-    throw new Error('Database configuration is incomplete. Check environment variables.')
+    const err = new Error('Database is not configured (set DB_HOST, DB_USER, DB_NAME).')
+    err.status = 503
+    err.code = 'DB_NOT_CONFIGURED'
+    throw err
   }
 
   return {
@@ -46,5 +63,7 @@ async function testConnection() {
 
 module.exports = {
   initPool,
-  testConnection
+  testConnection,
+  isDbConfigured,
+  allowStartWithoutDb
 }

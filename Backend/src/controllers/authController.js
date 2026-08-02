@@ -25,6 +25,10 @@ const {
   markPasswordResetTokenUsed,
 } = require("../repositories/passwordResetRepository");
 const { sendMail } = require("../services/mailService");
+const {
+  isDemoMode,
+  findDemoUserByIdentifier,
+} = require("../demo/demoUsers");
 
 function isStudentEmail(email) {
   return /^[^@]+@student\.nstu\.edu\.bd$/i.test(String(email || ""));
@@ -59,6 +63,14 @@ async function handleLogin(req, res, next) {
 
 async function handleRegister(req, res, next) {
   try {
+    if (isDemoMode()) {
+      return res.status(503).json({
+        success: false,
+        message:
+          "Registration is disabled in demo mode. Use the fixed demo accounts to log in.",
+      });
+    }
+
     const { name, email, password, studentId, programLevel } = req.body;
     const level = normalizeProgramLevel(programLevel);
     if (!name || !email || !password) {
@@ -122,6 +134,12 @@ async function handleMe(req, res, next) {
 // Checks DB only (does NOT consult Firebase).
 async function handleCheckRegistration(req, res, next) {
   try {
+    if (isDemoMode()) {
+      const raw = String(req.body?.email || req.body?.studentId || "").trim();
+      const hit = findDemoUserByIdentifier(raw);
+      return res.json({ success: true, exists: Boolean(hit) });
+    }
+
     const rawEmail = String(req.body?.email || "")
       .trim()
       .toLowerCase();

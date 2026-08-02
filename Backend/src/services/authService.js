@@ -3,6 +3,11 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const {
+  isDemoMode,
+  findDemoUserByIdentifier,
+  findDemoUserById,
+} = require("../demo/demoUsers");
+const {
   findUserById,
   findUserByEmailOrStudentId,
   findUserByEmail,
@@ -57,6 +62,22 @@ function buildClientUser(row) {
 }
 
 async function login(identifier, password) {
+  if (isDemoMode()) {
+    const demoUser = findDemoUserByIdentifier(identifier);
+    if (!demoUser || !demoUser.isActive) {
+      throw new Error("Invalid credentials");
+    }
+
+    const isMatch = await bcrypt.compare(password, demoUser.password);
+    if (!isMatch) {
+      throw new Error("Invalid credentials");
+    }
+
+    const clientUser = buildClientUser(demoUser);
+    const token = generateToken(demoUser.userId);
+    return { token, user: clientUser };
+  }
+
   const trimmed = identifier.trim();
   const emailCandidate = trimmed.toLowerCase();
   const studentCandidate = trimmed.toUpperCase();
@@ -444,6 +465,13 @@ async function registerGraduateStudent({
 }
 
 async function fetchCurrentUser(userId) {
+  if (isDemoMode()) {
+    const demo = findDemoUserById(userId);
+    if (demo) {
+      return buildClientUser(demo);
+    }
+  }
+
   const user = await findUserById(userId);
   if (!user) {
     throw new Error("User not found");

@@ -15,6 +15,30 @@ Node.js + Express service for the UniHall project.
    ```
 4. Visit `http://localhost:5000/api/health` to confirm the API and database connectivity.
 
+## Demo / Trial mode (no database)
+
+If you want to deploy/run the backend without configuring MySQL (for a fixed trial with a few accounts), you can enable demo mode.
+
+1. Set these environment variables:
+  - `JWT_SECRET=...` (required)
+  - `DEMO_MODE=true`
+  - `ALLOW_START_WITHOUT_DB=true`
+
+2. Start the server:
+  ```bash
+  npm start
+  ```
+
+3. Log in using one of the fixed demo accounts:
+  - `admin@unihall.demo`
+  - `staff@unihall.demo`
+  - `examcontroller@unihall.demo`
+  - `student@unihall.demo`
+
+Passwords default to `demo12345` (override with `DEMO_PASSWORD` or role-specific demo password env vars).
+
+Note: in demo/no-db mode, DB-backed endpoints (allocations, complaints, notifications, etc.) will not work until MySQL is configured.
+
 ## Scripts
 
 - `npm run dev` – start the server with nodemon.
